@@ -1,0 +1,31 @@
+aws_region   = "us-east-1"
+environment  = "demo"
+project_name = "styxcd"
+
+vpc_id = "vpc-03c1409b8b6706eaf"
+
+subnet_ids = [
+  "subnet-0456c940231a01610",
+  "subnet-0bcb0dc59bb800e64",
+  "subnet-0301cb59ef8ee5186",
+  "subnet-06a705ffacbbd0278",
+  "subnet-053a2016123480d81",
+  "subnet-057ddadb912bf04cd"
+]
+
+route53_zone_name   = "mycroftai.org."
+frontend_domain_name = "johnny-johnny.mycroftai.org"
+backend_domain_name  = "api.johnny-johnny.mycroftai.org"
+
+frontend_container_port = 3000
+backend_container_port  = 8080
+
+# Optional: add shared execution secrets only if you want the platform role to grant access.
+# task_execution_secret_arns = [
+#   "arn:aws:secretsmanager:us-east-1:359546647832:secret:OPENAI_API_KEY-tX6Orz"
+# ]
+
+ecr_repositories = [
+  "johnny-johnny/johnny-johnny-backend",
+  "johnny-johnny/johnny-johnny-ui"
+]
