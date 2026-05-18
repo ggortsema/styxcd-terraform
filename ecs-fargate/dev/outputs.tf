@@ -48,11 +48,6 @@ output "cloudwatch_log_group_name" {
   value       = aws_cloudwatch_log_group.ecs.name
 }
 
-output "ecr_repository_urls" {
-  description = "Map of ECR repository names to repository URLs."
-  value       = { for name, repo in aws_ecr_repository.application : name => repo.repository_url }
-}
-
 output "frontend_domain_name" {
   description = "Frontend DNS name."
   value       = aws_route53_record.frontend.fqdn

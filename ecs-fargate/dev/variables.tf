@@ -7,11 +7,11 @@ variable "aws_region" {
 variable "environment" {
   description = "Environment name used for tagging and resource naming."
   type        = string
-  default     = "demo"
+  default     = "dev"
 }
 
 variable "project_name" {
-  description = "Project/application platform name used for naming and tagging."
+  description = "Platform name used for naming and tagging."
   type        = string
   default     = "styxcd"
 }
@@ -78,18 +78,26 @@ variable "backend_health_check_path" {
   default     = "/"
 }
 
-variable "ecr_repositories" {
-  description = "ECR repositories managed by the platform for application images."
-  type        = set(string)
-
-  default = [
-    "johnny-johnny/johnny-johnny-backend",
-    "johnny-johnny/johnny-johnny-ui"
-  ]
+variable "log_retention_in_days" {
+  description = "CloudWatch log retention period for ECS platform logs."
+  type        = number
+  default     = 7
 }
 
 variable "task_execution_secret_arns" {
   description = "Optional Secrets Manager ARNs ECS task execution may read. Keep empty unless the platform should grant shared execution-time secret access."
   type        = list(string)
   default     = []
+}
+
+variable "alb_allowed_cidr_blocks" {
+  description = "CIDR blocks allowed to reach the public ALB over HTTP."
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
+}
+
+variable "backend_listener_priority" {
+  description = "ALB listener rule priority for backend/API host routing."
+  type        = number
+  default     = 100
 }

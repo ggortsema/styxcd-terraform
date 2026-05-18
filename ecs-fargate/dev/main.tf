@@ -11,22 +11,15 @@ locals {
 
 resource "aws_ecs_cluster" "this" {
   name = "${local.name_prefix}-cluster"
+
+  tags = local.common_tags
 }
 
 resource "aws_cloudwatch_log_group" "ecs" {
   name              = "/ecs/${local.name_prefix}"
-  retention_in_days = 7
-}
+  retention_in_days = var.log_retention_in_days
 
-resource "aws_ecr_repository" "application" {
-  for_each = var.ecr_repositories
-
-  name                 = each.value
-  image_tag_mutability = "MUTABLE"
-
-  image_scanning_configuration {
-    scan_on_push = true
-  }
+  tags = local.common_tags
 }
 
 resource "aws_iam_role" "ecs_task_execution" {
@@ -44,6 +37,8 @@ resource "aws_iam_role" "ecs_task_execution" {
       }
     ]
   })
+
+  tags = local.common_tags
 }
 
 resource "aws_iam_role_policy_attachment" "ecs_task_execution_managed" {
@@ -81,7 +76,7 @@ resource "aws_security_group" "alb" {
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = var.alb_allowed_cidr_blocks
   }
 
   egress {
@@ -91,6 +86,8 @@ resource "aws_security_group" "alb" {
     protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
+
+  tags = local.common_tags
 }
 
 resource "aws_security_group" "fargate_service" {
@@ -121,6 +118,8 @@ resource "aws_security_group" "fargate_service" {
     protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
+
+  tags = local.common_tags
 }
 
 resource "aws_lb" "this" {
@@ -129,10 +128,12 @@ resource "aws_lb" "this" {
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb.id]
   subnets            = var.subnet_ids
+
+  tags = local.common_tags
 }
 
 resource "aws_lb_target_group" "frontend" {
-  name        = "${var.project_name}-${var.environment}-ui-tg"
+  name        = "${local.name_prefix}-ui-tg"
   port        = var.frontend_container_port
   protocol    = "HTTP"
   target_type = "ip"
@@ -151,10 +152,12 @@ resource "aws_lb_target_group" "frontend" {
     path                = var.frontend_health_check_path
     matcher             = "200-499"
   }
+
+  tags = local.common_tags
 }
 
 resource "aws_lb_target_group" "backend" {
-  name        = "${var.project_name}-${var.environment}-api-tg"
+  name        = "${local.name_prefix}-api-tg"
   port        = var.backend_container_port
   protocol    = "HTTP"
   target_type = "ip"
@@ -173,6 +176,8 @@ resource "aws_lb_target_group" "backend" {
     path                = var.backend_health_check_path
     matcher             = "200-499"
   }
+
+  tags = local.common_tags
 }
 
 resource "aws_lb_listener" "http" {
@@ -184,11 +189,13 @@ resource "aws_lb_listener" "http" {
     type             = "forward"
     target_group_arn = aws_lb_target_group.frontend.arn
   }
+
+  tags = local.common_tags
 }
 
 resource "aws_lb_listener_rule" "backend_host" {
   listener_arn = aws_lb_listener.http.arn
-  priority     = 100
+  priority     = var.backend_listener_priority
 
   action {
     type             = "forward"
@@ -200,6 +207,8 @@ resource "aws_lb_listener_rule" "backend_host" {
       values = [var.backend_domain_name]
     }
   }
+
+  tags = local.common_tags
 }
 
 data "aws_route53_zone" "selected" {
