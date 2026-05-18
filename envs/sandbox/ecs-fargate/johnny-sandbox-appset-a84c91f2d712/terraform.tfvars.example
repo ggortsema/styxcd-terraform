@@ -1,0 +1,5 @@
+aws_region        = "us-east-1"
+aws_account_id    = "359546647832"
+environment_class = "sandbox"
+environment_name  = "johnny-sandbox"
+app_set_name      = "johnny-johnny-platform"
